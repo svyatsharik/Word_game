@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Игра в слова — документация</title>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        margin: 0;
+        padding: 0;
+        background: #fafafa;
+        color: #222;
+      }
+      header {
+        background: #1f2933;
+        color: white;
+        padding: 1.5rem 2rem;
+      }
+      header h1 {
+        margin: 0;
+        font-size: 1.8rem;
+      }
+      main {
+        max-width: 900px;
+        margin: 2rem auto;
+        padding: 0 1rem 3rem;
+      }
+      h2 {
+        border-bottom: 2px solid #e5e7eb;
+        padding-bottom: 0.4rem;
+        margin-top: 2rem;
+      }
+      code {
+        background: #f3f4f6;
+        padding: 0.15rem 0.3rem;
+        border-radius: 3px;
+        font-size: 0.95em;
+      }
+      pre {
+        background: #111827;
+        color: #e5e7eb;
+        padding: 1rem;
+        border-radius: 6px;
+        overflow-x: auto;
+      }
+      pre code {
+        background: transparent;
+        padding: 0;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 1rem 0;
+      }
+      th,
+      td {
+        border: 1px solid #d1d5db;
+        padding: 0.5rem 0.7rem;
+        text-align: left;
+      }
+      th {
+        background: #f3f4f6;
+      }
+      footer {
+        border-top: 1px solid #e5e7eb;
+        margin-top: 2rem;
+        padding-top: 1rem;
+        font-size: 0.85rem;
+        color: #6b7280;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Игра в слова (города) — документация</h1>
+    </header>
+    <main>
+      <section>
+        <h2>Назначение и общая архитектура</h2>
+        <p>
+          Проект реализует учебную сетевую игру «города» в архитектуре
+          клиент–сервер. Несколько консольных клиентов подключаются к одному
+          серверу по TCP и играют в отдельных игровых комнатах.
+        </p>
+        <ul>
+          <li><strong>Сервер</strong>: <code>server.py</code></li>
+          <li><strong>Клиент</strong>: <code>client.py</code></li>
+          <li><strong>Язык</strong>: Python 3</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Правила игры</h2>
+        <p>Используется упрощённый вариант игры «города»:</p>
+        <ul>
+          <li>игроки по очереди называют слова;</li>
+          <li>первое слово может быть любым (только буквы, длина ≥ 2);</li>
+          <li>
+            каждое следующее слово должно начинаться с последней буквы
+            предыдущего;
+          </li>
+          <li>одно и то же слово нельзя использовать дважды.</li>
+        </ul>
+        <p>
+          Сервер не использует словарь — проверяется только форма и соответствие
+          последней букве.
+        </p>
+      </section>
+
+      <section>
+        <h2>Запуск и использование</h2>
+        <h3>Запуск локального сервера</h3>
+        <p>Сервер по умолчанию слушает на порту 5000:</p>
+        <pre><code>python3 server.py
+</code></pre>
+        <p>Сервер будет доступен на <code>0.0.0.0:5000</code>.</p>
+
+        <h3>Запуск клиента и подключение к серверу</h3>
+        <p>В проекте доступен удалённый сервер, к которому можно подключиться без дополнительной настройки:</p>
+        <pre><code>python3 client.py
+</code></pre>
+        <p>Клиент по умолчанию подключается к удалённому серверу <code>metro.proxy.rlwy.net:13367</code>. Сервер уже запущен и готов принимать подключения. Несколько игроков могут одновременно подключиться к серверу и играть в разных комнатах.</p>
+        <p>Для подключения к локальному серверу (если вы запустили свой сервер):</p>
+        <pre><code>SERVER_HOST=127.0.0.1 SERVER_PORT=5000 python3 client.py
+</code></pre>
+
+        <h3>Процесс игры</h3>
+        <p>После подключения клиент:</p>
+        <ol>
+          <li>отправляет на сервер имя пользователя;</li>
+          <li>попадает в лобби;</li>
+          <li>может создать новую комнату или присоединиться к существующей;</li>
+          <li>когда в комнате набрано нужное число игроков, игра стартует.</li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>Структура проекта</h2>
+        <table>
+          <tr>
+            <th>Файл</th>
+            <th>Описание</th>
+          </tr>
+          <tr>
+            <td><code>server.py</code></td>
+            <td>Асинхронный TCP-сервер на asyncio, управление лобби и игровыми комнатами</td>
+          </tr>
+          <tr>
+            <td><code>client.py</code></td>
+            <td>Консольный клиент, взаимодействие с пользователем</td>
+          </tr>
+          <tr>
+            <td><code>requirements.txt</code></td>
+            <td>Список зависимостей (пока только стандартная библиотека)</td>
+          </tr>
+          <tr>
+            <td><code>gameRoom.py</code></td>
+            <td>Класс игровой комнаты, управление игроками и игровым процессом</td>
+          </tr>
+          <tr>
+            <td><code>player.py</code></td>
+            <td>Класс игрока</td>
+          </tr>
+          <tr>
+            <td><code>docs/index.html</code></td>
+            <td>Данная документация</td>
+          </tr>
+        </table>
+      </section>
+
+      <section>
+        <h2>Протокол обмена</h2>
+        <p>
+          Клиент и сервер обмениваются JSON-сообщениями по TCP. Каждое сообщение
+          — одна строка JSON, завершающаяся символом перевода строки
+          <code>\n</code>.
+        </p>
+
+        <h3>Сообщения от клиента к серверу</h3>
+        <table>
+          <tr>
+            <th>Тип</th>
+            <th>Поля</th>
+            <th>Назначение</th>
+          </tr>
+          <tr>
+            <td><code>hello</code></td>
+            <td><code>name: str</code></td>
+            <td>Представление игрока после подключения</td>
+          </tr>
+          <tr>
+            <td><code>create_game</code></td>
+            <td><code>max_players: int</code> (2–4)</td>
+            <td>Создать новую игру (комнату)</td>
+          </tr>
+          <tr>
+            <td><code>join_game</code></td>
+            <td><code>room_id: str</code></td>
+            <td>Присоединиться к существующей комнате</td>
+          </tr>
+          <tr>
+            <td><code>word</code></td>
+            <td><code>word: str</code></td>
+            <td>Отправка очередного слова во время игры</td>
+          </tr>
+          <tr>
+            <td><code>quit</code></td>
+            <td>-</td>
+            <td>Выход из игры/комнаты</td>
+          </tr>
+        </table>
+
+        <h3>Сообщения от сервера к клиенту</h3>
+        <table>
+          <tr>
+            <th>Тип</th>
+            <th>Пример полей</th>
+            <th>Назначение</th>
+          </tr>
+          <tr>
+            <td><code>welcome</code></td>
+            <td><code>message: str</code></td>
+            <td>Приветствие при подключении</td>
+          </tr>
+          <tr>
+            <td><code>lobby</code></td>
+            <td><code>rooms: [...], message: str</code></td>
+            <td>Информация о лобби и комнатах</td>
+          </tr>
+          <tr>
+            <td><code>room_joined</code></td>
+            <td><code>room_id: str, message: str</code></td>
+            <td>Подтверждение входа в комнату</td>
+          </tr>
+          <tr>
+            <td><code>game_started</code></td>
+            <td><code>room_id: str, message: str</code></td>
+            <td>Сигнал о начале игры</td>
+          </tr>
+          <tr>
+            <td><code>your_turn</code></td>
+            <td><code>last_word: str | null, message: str</code></td>
+            <td>Уведомление, что сейчас ход данного игрока</td>
+          </tr>
+          <tr>
+            <td><code>word_accepted</code></td>
+            <td><code>player: str, word: str</code></td>
+            <td>Подтверждение принятия слова</td>
+          </tr>
+          <tr>
+            <td><code>word_rejected</code></td>
+            <td><code>error: str</code></td>
+            <td>Слово отклонено (нарушение правил)</td>
+          </tr>
+          <tr>
+            <td><code>win</code></td>
+            <td><code>message: str</code></td>
+            <td>Уведомление о победе игрока</td>
+          </tr>
+          <tr>
+            <td><code>error</code></td>
+            <td><code>message: str</code></td>
+            <td>Сообщение об ошибке</td>
+          </tr>
+          <tr>
+            <td><code>bye</code></td>
+            <td><code>message: str</code></td>
+            <td>Завершение сеанса</td>
+          </tr>
+        </table>
+      </section>
+
+      <footer>
+        Проект по дисциплине «Сетевые технологии». Реализация на Python 3.
+      </footer>
+    </main>
+  </body>
+</html>
